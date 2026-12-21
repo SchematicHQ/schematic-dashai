@@ -1,69 +1,23 @@
 "use client"
 
-import {
-  EmbedProvider,
-  SchematicEmbed,
-} from "@schematichq/schematic-components";
-import { useSchematicIsPending } from "@schematichq/schematic-react";
-import React, { useEffect, useState } from "react";
+import { CreditSpendCard } from "@/components/billing/credit-spend-card"
+import { CreditsCard } from "@/components/billing/credits-card"
+import { IncludedCard } from "@/components/billing/included-card"
+import { InvoicesPreviewCard } from "@/components/billing/invoices-preview-card"
+import { PaymentMethodCard } from "@/components/billing/payment-method-card"
+import { PlanCard } from "@/components/billing/plan-card"
+import { UpcomingBillCard } from "@/components/billing/upcoming-bill-card"
 
 export default function OverviewPage() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const isPending = useSchematicIsPending();
-
-  const fetchAccessToken = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch("/api/accessToken");
-      const result = await response.json();
-      if ("accessToken" in result) {
-        setAccessToken(result.accessToken);
-      }
-      setError(null);
-    } catch (error) {
-      console.error(error);
-      setError("Error fetching data");
-      setAccessToken(null);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchAccessToken();
-  }, []);
-
-  const componentId = process.env.NEXT_PUBLIC_SCHEMATIC_COMPONENT_ID;
-  if (!componentId) {
-    console.error(
-      "Missing Schematic component ID (NEXT_PUBLIC_SCHEMATIC_COMPONENT_ID)",
-    );
-
-    return <div>Not found</div>;
-  }
-
-  if (isLoading) {
-    return <p>Loading...</p>;
-  }
-
-  if (error) {
-    return <p>{error ?? "Unknown error"}</p>;
-  }
-
-  if (!accessToken) {
-    return null;
-  }
-
   return (
-    <EmbedProvider debug>
-      {isPending && (
-        <p className="text-muted-foreground animate-pulse mb-2">
-          Schematic SDK loading...
-        </p>
-      )}
-      <SchematicEmbed accessToken={accessToken} id={componentId} />
-    </EmbedProvider>
-  );
+    <div className="grid gap-4 md:grid-cols-5">
+      <CreditsCard />
+      <PlanCard />
+      <UpcomingBillCard />
+      <PaymentMethodCard />
+      <CreditSpendCard />
+      <IncludedCard />
+      <InvoicesPreviewCard />
+    </div>
+  )
 }

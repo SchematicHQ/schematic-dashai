@@ -22,6 +22,7 @@ Frontend uses `@schematichq/schematic-react`, which provides a provider and hook
 - `useSchematicEntitlement(key)` for feature gating (seat limits, data source allocations)
 - `useSchematicIsPending()` for SDK loading state
 - `useSchematicFlag(key)` for boolean feature flags
+- Billing hooks (`useCompany`, `useCreditBalances`, `useCreditUsageHistory`, `useInvoices`, ...) rendered through the `derive*` helpers from `@schematichq/schematic-components/elements`, so `/plan` is DashAI's own UI with no embed
 - `useSchematicCreditSpendPolicies()` for credit spend limits: a hover card on the credits badge, and a spend-limit banner instead of "Buy more credits" when a limit, not the balance, blocks the next prompt
 
 Backend (Next.js API routes in `app/api/`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens, update traits, and run the daily usage cron, and sends inference events for the AI features.
@@ -55,7 +56,6 @@ Copy `.env.example` to `.env.local` and fill in keys:
 
 ```
 NEXT_PUBLIC_SCHEMATIC_PUBLISHABLE_KEY=api_...
-NEXT_PUBLIC_SCHEMATIC_COMPONENT_ID=cmpn_...       # Usage component for /plan
 NEXT_PUBLIC_SCHEMATIC_PRICING_TABLE_ID=cmpn_...   # Pricing table for /pricing
 SCHEMATIC_SECRET_KEY=sch_dev_...
 
@@ -96,7 +96,7 @@ react/
     dashboard/                 # Charts
     data-sources/              # CRUD UI + data-sources entitlement
     team/                      # CRUD UI + user-seat entitlement
-    plan/                      # Usage & Plan tabs; overview still embeds the usage component
+    plan/                      # Usage & Plan tabs, built from the billing hooks
     pricing/                   # SchematicEmbed pricing table
     page.tsx                   # Home (prompt input)
     layout.tsx                 # Root layout with providers
@@ -104,11 +104,13 @@ react/
   components/
     app-header.tsx             # Top nav, credits badge, loading state, Clerk user button
     client-wrapper.tsx         # ClerkProvider + SchematicProvider + CheckoutLauncherProvider
+    billing/                   # Usage & Plan cards and tabs
     credits-badge.tsx          # Remaining credits display
     prompt-input.tsx           # Prompt UI, calls /api/generate
     generated-dashboard.tsx    # Recharts visualizations
     ui/                        # shadcn/ui components
   lib/
+    billing.ts                 # Shared billing helpers (plan credit, checkout steps)
     json-store.ts              # Vercel Blob / local JSON abstraction
     models.ts                  # Model picker list, inference event names, flag keys
     fake-inference.ts          # Fake model usage for the AI features
