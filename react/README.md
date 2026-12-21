@@ -16,7 +16,8 @@ The reference implementation of Schematic DashAI. A Next.js app demonstrating ho
 
 Frontend uses `@schematichq/schematic-react`, which provides a provider and hooks:
 
-- `SchematicProvider` (wrapped around the app in `client-wrapper.tsx`)
+- `SchematicProvider` (wrapped around the app in `client-wrapper.tsx`), with a `session` for the `demo` company that the billing hooks read through `/api/accessToken`
+- `CheckoutLauncherProvider` and `SchematicStyles` from `@schematichq/schematic-components/elements`, so any page can open Checkout with `useCheckoutLauncher()`; `globals.css` maps the `--schematic-*` tokens onto the app's theme
 - `useSchematicEvents()` for `identify()` and `track()`
 - `useSchematicEntitlement(key)` for feature gating (seat limits, data source allocations)
 - `useSchematicIsPending()` for SDK loading state
@@ -95,14 +96,14 @@ react/
     dashboard/                 # Charts
     data-sources/              # CRUD UI + data-sources entitlement
     team/                      # CRUD UI + user-seat entitlement
-    plan/                      # SchematicEmbed usage component
+    plan/                      # Usage & Plan tabs; overview still embeds the usage component
     pricing/                   # SchematicEmbed pricing table
     page.tsx                   # Home (prompt input)
     layout.tsx                 # Root layout with providers
-    globals.css                # Tailwind + dark theme
+    globals.css                # Tailwind + dark theme + Schematic element tokens
   components/
     app-header.tsx             # Top nav, credits badge, loading state, Clerk user button
-    client-wrapper.tsx         # ClerkProvider + SchematicProvider
+    client-wrapper.tsx         # ClerkProvider + SchematicProvider + CheckoutLauncherProvider
     credits-badge.tsx          # Remaining credits display
     prompt-input.tsx           # Prompt UI, calls /api/generate
     generated-dashboard.tsx    # Recharts visualizations
