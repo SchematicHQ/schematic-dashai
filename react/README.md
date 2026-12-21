@@ -104,7 +104,7 @@ react/
     app-header.tsx             # Top nav, credits badge, loading state, Clerk user button
     client-wrapper.tsx         # ClerkProvider + SchematicProvider + CheckoutLauncherProvider
     billing/                   # Usage & Plan cards and tabs
-    credits-badge.tsx          # Remaining credits display
+    credits-badge.tsx          # Header balance pill (deriveBalanceBadge), linking to the wallet
     prompt-input.tsx           # Prompt UI, calls /api/generate
     generated-dashboard.tsx    # Recharts visualizations
     ui/                        # shadcn/ui components
