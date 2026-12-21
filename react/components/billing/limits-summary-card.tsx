@@ -3,22 +3,15 @@
 import {
   deriveUsageControls,
   formatResetExact,
+  httpStatus,
   type UsageControlRow,
-  type UsagePeriod,
   useResolvedLocale,
 } from "@schematichq/schematic-components/elements"
 import { useCompany, useCreditBalances, useCreditSpendPolicies } from "@schematichq/schematic-react"
 import { BillingCard, Meter, loadState } from "@/components/billing/section"
-import { planCredit } from "@/lib/billing"
+import { PERIOD_TEXT, planCredit } from "@/lib/billing"
+import Link from "next/link"
 import { cn } from "@/lib/utils"
-
-const PERIOD: Record<UsagePeriod, string> = {
-  hour: "per hour",
-  day: "per day",
-  week: "per week",
-  month: "per month",
-  billingPeriod: "per billing period",
-}
 
 export function LimitsSummaryCard({ className }: { className?: string }) {
   const locale = useResolvedLocale()
@@ -27,7 +20,7 @@ export function LimitsSummaryCard({ className }: { className?: string }) {
   const policies = useCreditSpendPolicies()
 
   // Spend policies 404 when the account has them turned off; the card just stays away.
-  if (policies.error && !policies.data) return null
+  if (httpStatus(policies.error) === 404 && !policies.data) return null
   const pending = loadState(className, company, balances, policies)
   if (pending) return pending
 
@@ -39,14 +32,19 @@ export function LimitsSummaryCard({ className }: { className?: string }) {
   const now = new Date()
   return (
     <BillingCard className={className}>
-      <h2 className="font-semibold">Limits</h2>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="font-semibold">Limits</h2>
+        <Link href="/plan/limits" className="text-sm text-accent hover:underline">
+          Manage
+        </Link>
+      </div>
       <ul className="flex flex-col">
         {rows.map((row) => (
           <li key={row.id} className="flex flex-col gap-2 border-t py-3 text-sm first:border-t-0 first:pt-0">
             <div className="flex justify-between gap-4">
               <span className="font-medium">{row.userId === null ? "Everyone" : (row.userName ?? "A member")}</span>
               <span className="text-muted-foreground tabular-nums">
-                {row.limitText} {row.kind === "perUse" ? "per use" : row.period ? PERIOD[row.period] : ""}
+                {row.limitText} {row.kind === "perUse" ? "per use" : row.period ? PERIOD_TEXT[row.period] : ""}
               </span>
             </div>
             {row.kind === "window" && (

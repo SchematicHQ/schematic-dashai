@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
   label: string
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-lg border p-0.5">
+    <div role="group" aria-label={label} className="inline-flex self-start rounded-lg border p-0.5">
       {options.map((option) => (
         <button
           key={option.value}

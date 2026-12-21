@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils"
 const TABS = [
   { href: "/plan/overview", label: "Overview" },
   { href: "/plan/credits", label: "Credits" },
+  { href: "/plan/limits", label: "Limits" },
+  { href: "/plan/invoices", label: "Invoices" },
 ]
 
 export function PlanTabs() {
