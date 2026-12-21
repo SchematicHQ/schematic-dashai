@@ -4,7 +4,10 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
-const TABS = [{ href: "/plan/overview", label: "Overview" }]
+const TABS = [
+  { href: "/plan/overview", label: "Overview" },
+  { href: "/plan/credits", label: "Credits" },
+]
 
 export function PlanTabs() {
   const pathname = usePathname()

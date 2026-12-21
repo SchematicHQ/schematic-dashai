@@ -4,7 +4,7 @@ import type { SkippableStep } from "@schematichq/schematic-components/elements"
 export const BUY_CREDITS_SKIP: readonly SkippableStep[] = ["plan", "autoTopup", "usage", "addOns", "addOnUsage"]
 export const AUTO_TOPUP_SKIP: readonly SkippableStep[] = ["plan", "usage", "addOns", "addOnUsage", "credits"]
 
-const DAY_MS = 86_400_000
+export const DAY_MS = 86_400_000
 
 export function shortDate(date: Date, locale: string, { year = false } = {}) {
   return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: year ? "numeric" : undefined }).format(date)

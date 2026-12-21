@@ -14,11 +14,14 @@ import {
   useCreditBalances,
   useCreditUsageHistory,
 } from "@schematichq/schematic-react"
+import { ArrowRight } from "lucide-react"
+import Link from "next/link"
 import { useMemo } from "react"
 import { BurndownChart } from "@/components/billing/burndown-chart"
 import { BillingCard, CardLabel, loadState } from "@/components/billing/section"
 import { Button } from "@/components/ui/button"
-import { AUTO_TOPUP_SKIP, BUY_CREDITS_SKIP, daysBetween, planCredit } from "@/lib/billing"
+import { useAutoTopup } from "@/components/billing/use-auto-topup"
+import { BUY_CREDITS_SKIP, daysBetween, planCredit } from "@/lib/billing"
 import { cn } from "@/lib/utils"
 
 const CLASS = "md:col-span-3"
@@ -41,10 +44,15 @@ function CreditsBody({ balance }: { balance: CreditBalanceEntry }) {
     [history.data, balance, locale],
   )
 
-  const autoTopup = balance.autoTopup
+  const autoTopup = useAutoTopup(balance)
   return (
     <BillingCard className={CLASS}>
-      <CardLabel>Credits</CardLabel>
+      <div className="flex items-center justify-between gap-4">
+        <CardLabel>Credits</CardLabel>
+        <Link href="/plan/credits" className="flex items-center gap-1 text-sm text-accent hover:underline">
+          Open wallet <ArrowRight aria-hidden className="size-3.5" />
+        </Link>
+      </div>
       <p className="flex items-baseline gap-2">
         <span className="text-4xl font-semibold tabular-nums">{formatCredits(Math.floor(balance.remaining), locale)}</span>
         <span className="text-sm text-muted-foreground">remaining</span>
@@ -70,7 +78,7 @@ function CreditsBody({ balance }: { balance: CreditBalanceEntry }) {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => launcher.open({ steps: { initial: "autoTopup", skip: AUTO_TOPUP_SKIP } })}
+            onClick={autoTopup.open}
           >
             {autoTopup.enabled ? "Edit auto top-up" : "Set up auto top-up"}
           </Button>
@@ -80,7 +88,7 @@ function CreditsBody({ balance }: { balance: CreditBalanceEntry }) {
   )
 }
 
-function Forecast({ view, remaining, locale }: { view: CreditBurndownView; remaining: number; locale: string }) {
+export function Forecast({ view, remaining, locale }: { view: CreditBurndownView; remaining: number; locale: string }) {
   const forecast = view.forecast
   if (!forecast) return null
   // Usage history can disagree with the live balance, so the balance decides "out".
