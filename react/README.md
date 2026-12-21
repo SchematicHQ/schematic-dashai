@@ -1,6 +1,6 @@
 # DashAI - React (Next.js)
 
-The reference implementation of Schematic DashAI. A Next.js app demonstrating how to integrate Schematic feature flags, entitlements, usage tracking, and embedded billing components. This version is hosted at [schematic-dashai.vercel.app](https://schematic-dashai.vercel.app/) and is the canonical source for the Angular and Vue ports.
+The reference implementation of Schematic DashAI. A Next.js app demonstrating how to integrate Schematic feature flags, entitlements, usage tracking, and billing built from Schematic's hooks. This version is hosted at [schematic-dashai.vercel.app](https://schematic-dashai.vercel.app/) and is the canonical source for the Angular and Vue ports.
 
 ## Stack
 
@@ -22,7 +22,7 @@ Frontend uses `@schematichq/schematic-react`, which provides a provider and hook
 - `useSchematicEntitlement(key)` for feature gating (seat limits, data source allocations)
 - `useSchematicIsPending()` for SDK loading state
 - `useSchematicFlag(key)` for boolean feature flags
-- Billing hooks (`useCompany`, `useCreditBalances`, `useCreditUsageHistory`, `useInvoices`, ...) rendered through the `derive*` helpers from `@schematichq/schematic-components/elements`, so `/plan` is DashAI's own UI with no embed
+- Billing hooks (`useCompany`, `useCreditBalances`, `useCreditUsageHistory`, `useInvoices`, ...) rendered through the `derive*` helpers from `@schematichq/schematic-components/elements`, so `/plan` and `/pricing` are DashAI's own UI with no embed
 - `useSchematicCreditSpendPolicies()` for credit spend limits: a hover card on the credits badge, and a spend-limit banner instead of "Buy more credits" when a limit, not the balance, blocks the next prompt
 
 Backend (Next.js API routes in `app/api/`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens, update traits, and run the daily usage cron, and sends inference events for the AI features.
@@ -56,7 +56,6 @@ Copy `.env.example` to `.env.local` and fill in keys:
 
 ```
 NEXT_PUBLIC_SCHEMATIC_PUBLISHABLE_KEY=api_...
-NEXT_PUBLIC_SCHEMATIC_PRICING_TABLE_ID=cmpn_...   # Pricing table for /pricing
 SCHEMATIC_SECRET_KEY=sch_dev_...
 
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
@@ -97,7 +96,7 @@ react/
     data-sources/              # CRUD UI + data-sources entitlement
     team/                      # CRUD UI + user-seat entitlement
     plan/                      # Usage & Plan tabs, built from the billing hooks
-    pricing/                   # SchematicEmbed pricing table
+    pricing/                   # Plan estimator and plan cards from the billing hooks
     page.tsx                   # Home (prompt input)
     layout.tsx                 # Root layout with providers
     globals.css                # Tailwind + dark theme + Schematic element tokens
