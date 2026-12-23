@@ -22,7 +22,13 @@ export function useIncludedRows(features: FeatureUsage[] | undefined): IncludedR
     if (!features) return []
     // Credit-burning features are counted in credits, on the spend card.
     return deriveIncludedFeatures(features, { locale, showCredits: false })
-      .filter((row) => row.source.valueType !== "credit" && !row.source.creditId && row.source.access)
+      // `access` is false once a feature is at its limit, though the plan still includes it.
+      .filter(
+        (row) =>
+          row.source.valueType !== "credit" &&
+          !row.source.creditId &&
+          (row.source.access || (row.source.allocation ?? 0) > 0),
+      )
       .map((row) => {
         const summary = row.usageSummary
         return {

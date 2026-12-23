@@ -29,7 +29,7 @@ Backend (Next.js API routes in `app/api/`) uses `@schematichq/schematic-typescri
 
 ## Inference pricing
 
-The two AI features bill the model calls they make through [inference pricing](https://docs.schematichq.com/billing/inference-pricing). DashAI doesn't call a real model, so [lib/fake-inference.ts](lib/fake-inference.ts) invents the usage each call would report (in Anthropic's shape). Everything after that is what a real app would do: the API route sends one inference event per model call, with the secret key, after the response goes out.
+The two AI features bill the model calls they make through [inference pricing](https://docs.schematichq.com/billing/inference-pricing). DashAI doesn't call a real model, so [lib/fake-inference.ts](lib/fake-inference.ts) invents the usage each call would report (in Anthropic's shape). Everything after that is what a real app would do: the API route adds up the calls and sends one inference event per prompt or validation, with the secret key, after the response goes out.
 
 | Feature | Where | Event name / flag key | How it burns credits |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Things to know:
 - [lib/inference-events.ts](lib/inference-events.ts) posts the event JSON itself rather than calling `events.createEvent`, because the Node SDK serializes an inference body that has an `event` name as a track event and drops the token fields.
 - The older `Dashboard Prompt` feature (track events, flag `dashboard-prompt`) is still what the Vue and Angular apps and the usage cron use.
 
-Schematic setup (DashAI dev environment): a `DashAI Credits` credit worth $0.01, both features on `Inference Pricing Plan` with a 2,000 credit monthly grant, and the `demo` company on that plan. Dashboard prompt rates are 3x Anthropic's list price. A default Sonnet generation costs about 15¢ in model calls and burns about 40 credits (Opus about 80, Haiku about 2). The events page shows cost per model call, so a generation's cost is split across its 3 to 5 events.
+Schematic setup (DashAI dev environment): a `DashAI Credits` credit worth $0.01, both features on `Inference Pricing Plan` with a 2,000 credit monthly grant, and the `demo` company on that plan. Dashboard prompt rates are 3x Anthropic's list price. A default Sonnet generation costs about 15¢ in model calls and burns about 40 credits (Opus about 80, Haiku about 2). A generation makes 2 to 5 model calls and reports them as one event, so the events page and the credit ledger show its whole cost on one row.
 
 ## Setup
 

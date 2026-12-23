@@ -45,16 +45,24 @@ export function PricingEstimator() {
   const companyCatalog = catalog.data?.source === "company" ? catalog.data.catalog : undefined
   const creditId = companyCatalog?.plans.flatMap((p) => p.includedCreditGrants)[0]?.creditId
   const draws = useCreditLedger({ credits: creditId ? [creditId] : [] })
-  const promptCost = useMemo(() => {
+  const averageCost = useMemo(() => {
+    // Prompts are priced by token; validations share the credit at a flat rate.
+    const tokenPriced = new Set(
+      companyCatalog?.plans
+        .flatMap((p) => p.entitlements)
+        .filter((e) => e.creditId === creditId && !e.consumptionRate)
+        .map((e) => e.featureId),
+    )
     let total = 0
     let count = 0
     for (const entry of draws.data?.entries ?? []) {
-      if (entry.kind !== "drawdown") continue
+      if (entry.kind !== "drawdown" || !entry.feature || !tokenPriced.has(entry.feature.id)) continue
       total += Math.abs(entry.amount)
       count += 1
     }
-    return count > 0 ? total / count : DEFAULT_PROMPT_CREDITS
-  }, [draws.data])
+    return count > 0 ? total / count : null
+  }, [draws.data, companyCatalog, creditId])
+  const promptCost = averageCost ?? DEFAULT_PROMPT_CREDITS
 
   const view = useMemo(
     () => catalog.data && derivePricingTable(catalog.data, { locale, period: "month", company: company.data }),
@@ -91,7 +99,7 @@ export function PricingEstimator() {
           </p>
           <span className="text-xs text-muted-foreground">
             At about {formatCredits(Math.round(promptCost * 10) / 10, locale)} credits a prompt
-            {draws.data?.entries.some((entry) => entry.kind === "drawdown") ? ", your team's average" : ""}
+            {averageCost === null ? "" : ", your team's average"}
           </span>
         </div>
       </BillingCard>
@@ -170,7 +178,7 @@ function PlanCard({
         {card.entitlements.map((row) => (
           <li key={row.featureId} className="flex items-center gap-2 text-muted-foreground">
             <Check aria-hidden className="size-3.5" />
-            {entitlementText(row.text)}
+            {entitlementText(row)}
           </li>
         ))}
       </ul>
@@ -310,7 +318,7 @@ function priceText(card: PricingCard) {
   }
 }
 
-function entitlementText(text: PricingCard["entitlements"][number]["text"]) {
+function entitlementText({ text, source }: PricingCard["entitlements"][number]) {
   switch (text.kind) {
     case "name":
       return text.name
@@ -321,6 +329,8 @@ function entitlementText(text: PricingCard["entitlements"][number]["text"]) {
     case "perUnit":
       return `${text.cost} per ${text.size ? `${text.size} ` : ""}${text.units}`
     case "perUse":
+      // A zero rate means the feature is priced by token, not free.
+      if (source.consumptionRate === 0) return `${source.featurePluralName || source.featureName} priced by token`
       return `${text.amount} ${text.credits} per ${text.unit}`
     case "upTo":
       return `Up to ${text.amount} ${text.units}${text.period ? ` per ${text.period}` : ""}`

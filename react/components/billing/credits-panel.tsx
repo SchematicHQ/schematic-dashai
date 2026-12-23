@@ -58,7 +58,7 @@ function Panel({ balance }: { balance: CreditBalanceEntry }) {
         <div className="flex flex-col gap-3">
           <CardLabel>Credits</CardLabel>
           <p className="flex items-baseline gap-2">
-            <span className="text-5xl font-semibold tabular-nums">{formatCredits(Math.floor(balance.remaining), locale)}</span>
+            <span className="text-5xl font-semibold tabular-nums">{formatCredits(Math.floor(Math.max(0, balance.remaining)), locale)}</span>
             <span className="text-muted-foreground">remaining</span>
           </p>
         </div>
@@ -99,7 +99,7 @@ function Outlook({ view, balance, locale }: { view: CreditBurndownView; balance:
     <>
       <div className="grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-3 sm:divide-x">
         <Stat value={forecast.rateText} unit="per day" caption="7-day average" />
-        <Stat value={shortDate(forecast.zeroAt, locale)} caption={forecast.toLimit ? "Reaches its limit" : "Out of credits"} />
+        <Stat value={forecast.zeroText} caption={forecast.toLimit ? "Reaches its limit" : "Out of credits"} />
         {shortfall > 0 && <Stat value={formatCredits(shortfall, locale)} unit="credits" caption="Short of renewal" />}
       </div>
       {shortfall > 0 && resetsAt && (

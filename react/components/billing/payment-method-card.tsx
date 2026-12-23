@@ -101,7 +101,12 @@ function PaymentMethodsDialog({
             locale={locale}
             onCancel={() => (rows.length > 0 ? setMode("manage") : onClose())}
             onSaved={async (paymentMethodId) => {
-              await methods.setDefault(paymentMethodId)
+              try {
+                await methods.setDefault(paymentMethodId)
+              } catch (cause) {
+                void methods.refetch()
+                throw cause
+              }
               onClose()
             }}
           />

@@ -54,7 +54,7 @@ function CreditsBody({ balance }: { balance: CreditBalanceEntry }) {
         </Link>
       </div>
       <p className="flex items-baseline gap-2">
-        <span className="text-4xl font-semibold tabular-nums">{formatCredits(Math.floor(balance.remaining), locale)}</span>
+        <span className="text-4xl font-semibold tabular-nums">{formatCredits(Math.floor(Math.max(0, balance.remaining)), locale)}</span>
         <span className="text-sm text-muted-foreground">remaining</span>
       </p>
       {view && <Forecast view={view} remaining={balance.remaining} locale={locale} />}

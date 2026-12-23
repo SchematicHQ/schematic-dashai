@@ -25,7 +25,7 @@ export function WalletCard({ className }: { className?: string }) {
   const balance = planCredit(balances.data ?? [], company.data)
   const grants = balance?.grants.filter((g) => !HIDDEN_REASONS.has(g.grantReason)) ?? []
   if (grants.length === 0) return null
-  const live = grants.filter((g) => g.quantityRemaining > 0)
+  const live = grants.filter((g) => g.quantityRemaining > 0).sort((a, b) => endsAt(a) - endsAt(b))
   const usedUp = grants
     .filter((g) => g.quantityRemaining <= 0)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
@@ -36,7 +36,7 @@ export function WalletCard({ className }: { className?: string }) {
     <BillingCard className={className}>
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="font-semibold">In your wallet</h2>
-        {live.length > 1 && <span className="text-sm text-muted-foreground">Used top to bottom</span>}
+        {live.length > 1 && <span className="text-sm text-muted-foreground">Soonest to expire first</span>}
       </div>
       <ul className="flex flex-col">
         {shown.map((grant) => {
@@ -55,7 +55,7 @@ export function WalletCard({ className }: { className?: string }) {
               </div>
               <Meter percent={percentOf(grant.quantityRemaining, grant.quantity)} />
               <p className="text-right tabular-nums">
-                <span className="font-medium">{formatCredits(Math.floor(grant.quantityRemaining), locale)}</span>
+                <span className="font-medium">{formatCredits(Math.floor(Math.max(0, grant.quantityRemaining)), locale)}</span>
                 <span className="text-muted-foreground"> of {formatCredits(grant.quantity, locale)}</span>
               </p>
               <p className="text-right text-xs text-muted-foreground">{grantTiming(grant, locale)}</p>
@@ -70,6 +70,10 @@ export function WalletCard({ className }: { className?: string }) {
       )}
     </BillingCard>
   )
+}
+
+function endsAt(grant: Grant) {
+  return (grant.expiresAt ?? grant.resetsAt)?.getTime() ?? Number.MAX_SAFE_INTEGER
 }
 
 function grantName(grant: Grant) {

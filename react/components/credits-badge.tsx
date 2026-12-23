@@ -15,7 +15,7 @@ import {
 } from "@schematichq/schematic-react"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Countdown, SpendPolicyList } from "@/components/spend-limits"
-import { usePromptCredits, useRefreshWhenWindowEnds } from "@/hooks/use-prompt-credits"
+import { usePromptCredits, useRefetchWhenWindowEnds, useRefreshWhenWindowEnds } from "@/hooks/use-prompt-credits"
 import { planCredit } from "@/lib/billing"
 import { cn } from "@/lib/utils"
 
@@ -26,8 +26,9 @@ export function CreditsBadge() {
   const balances = useCreditBalances()
   const policies = useCreditSpendPolicies()
 
-  // The header renders this badge on every page, so it owns the refresh.
+  // The header renders this badge on every page, so it owns both refreshes.
   useRefreshWhenWindowEnds(blockingPolicy?.resetsAt)
+  useRefetchWhenWindowEnds((policies.data ?? []).map((policy) => policy.resetsAt))
 
   const balance = balances.data && planCredit(balances.data, company.data)
   if (!balances.data || !balance) return null

@@ -73,6 +73,17 @@ function CardForm({ onSaved, onCancel }: { onSaved: (id: string) => Promise<void
   const elements = useElements()
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  // Stripe refuses to confirm a setup intent twice, so a retry after the card saves only sets the default.
+  const [savedId, setSavedId] = useState<string | null>(null)
+
+  const makeDefault = async (id: string) => {
+    setSavedId(id)
+    try {
+      await onSaved(id)
+    } catch {
+      setMessage("Your card is saved, but it isn't your default yet. Try again.")
+    }
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -80,13 +91,18 @@ function CardForm({ onSaved, onCancel }: { onSaved: (id: string) => Promise<void
     setSaving(true)
     setMessage(null)
     try {
+      if (savedId) {
+        await makeDefault(savedId)
+        return
+      }
       const result = await stripe.confirmSetup({
         elements,
         confirmParams: { return_url: window.location.href },
         // A method that must redirect comes back to this page, where the list refetches.
         redirect: "if_required",
       })
-      if (result.error) {
+      const intent = result.error ? result.error.setup_intent : result.setupIntent
+      if (result.error && intent?.status !== "succeeded") {
         const { type, message: stripeMessage } = result.error
         setMessage(
           (type === "card_error" || type === "validation_error") && stripeMessage
@@ -95,13 +111,13 @@ function CardForm({ onSaved, onCancel }: { onSaved: (id: string) => Promise<void
         )
         return
       }
-      const method = result.setupIntent.payment_method
+      const method = intent?.payment_method
       const id = typeof method === "string" ? method : method?.id
       if (!id) {
         setMessage("That card didn't save. Try again.")
         return
       }
-      await onSaved(id)
+      await makeDefault(id)
     } catch {
       setMessage("That card didn't save. Try again.")
     } finally {
@@ -111,7 +127,7 @@ function CardForm({ onSaved, onCancel }: { onSaved: (id: string) => Promise<void
 
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-      <PaymentElement />
+      {!savedId && <PaymentElement />}
       {message && (
         <p role="alert" className="text-sm text-destructive">
           {message}
@@ -122,7 +138,7 @@ function CardForm({ onSaved, onCancel }: { onSaved: (id: string) => Promise<void
           Back
         </Button>
         <Button type="submit" disabled={!stripe || saving}>
-          {saving ? "Saving…" : "Save card"}
+          {saving ? "Saving…" : savedId ? "Make default" : "Save card"}
         </Button>
       </div>
     </form>

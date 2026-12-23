@@ -32,7 +32,7 @@ export function PromptInput() {
     setIsGenerating(true)
 
     // The server makes the (fake) model calls and sends one inference event per
-    // call, which burns credits per token. Inference events need the secret key,
+    // prompt, which burns credits per token. Inference events need the secret key,
     // so they can't be sent from the browser.
     const generate = fetch("/api/generate", {
       method: "POST",
