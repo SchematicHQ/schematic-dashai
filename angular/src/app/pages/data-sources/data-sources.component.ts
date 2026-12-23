@@ -30,7 +30,7 @@ interface AvailableSource {
             </p>
           </div>
 
-          @if (!isPending() && atLimit()) {
+          @if (atLimit()) {
             <div
               class="rounded-lg border border-violet-800/80 bg-violet-950/40 p-4 flex items-center justify-between"
             >
@@ -216,13 +216,10 @@ export class DataSourcesComponent implements OnInit {
     { name: 'Mixpanel', type: 'Analytics', icon: '\uD83D\uDCC9' },
   ];
 
+  // Off when the plan doesn't include data sources or the limit is used up.
+  // The server checks the same flag.
   atLimit(): boolean {
-    const ent = this.entitlement();
-    if (!ent) return false;
-    const allocation = ent.featureAllocation;
-    return (
-      allocation != null && this.connectedSources().length >= allocation
-    );
+    return !this.isPending() && this.entitlement()?.value === false;
   }
 
   limitLabel(): string {

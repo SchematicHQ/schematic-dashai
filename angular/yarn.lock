@@ -1703,6 +1703,14 @@
   resolved "https://registry.yarnpkg.com/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.60.1.tgz#23b860113e9f87eea015d1fa3a4240a52b42fcd4"
   integrity sha512-lWMnixq/QzxyhTV6NjQJ4SFo1J6PvOX8vUx5Wb4bBPsEb+8xZ89Bz6kOXpfXj9ak9AHTQVQzlgzBEc1SyM27xQ==
 
+"@schematichq/schematic-angular@^1.7.0":
+  version "1.7.0"
+  resolved "https://registry.yarnpkg.com/@schematichq/schematic-angular/-/schematic-angular-1.7.0.tgz#687976755377476677e1a1beeba3ec9c6d16ef7b"
+  integrity sha512-SNraPQjXxpJ0ZwmchNmZkynhfOcZsvu0IIKZCulSCc6+qRLbEtfPECuMTih7RPXqVcyPTyI7LT0zoPvSwnTY+g==
+  dependencies:
+    "@schematichq/schematic-js" "^1.10.0"
+    tslib "^2.3.0"
+
 "@schematichq/schematic-components@^2.10.0":
   version "2.10.0"
   resolved "https://registry.yarnpkg.com/@schematichq/schematic-components/-/schematic-components-2.10.0.tgz#a73758187d0ac1bbadbfe8c31d3d3baae11ce417"
@@ -1723,6 +1731,14 @@
   integrity sha512-WFX2qu0nTG8t3AMJtouJ14H4w64sDmzFG1GtUWzZUaVIGPKmyh/yYWEDDRV0Z1DKF5GDivtEzxgF7JA0irBOBw==
   dependencies:
     styled-components "^6.3.11"
+
+"@schematichq/schematic-js@^1.10.0":
+  version "1.26.0"
+  resolved "https://registry.yarnpkg.com/@schematichq/schematic-js/-/schematic-js-1.26.0.tgz#583c47e14685c192fe4c847e5e767d9be53f41f4"
+  integrity sha512-IV0w8I37BR5iQknZzUzkceK1ypPKjCpW4g4zY5vk7myeE6eu41bizhIgop01+6SeAyKYm8mxpvCmr7pH3HBFxA==
+  dependencies:
+    cross-fetch "^4.1.0"
+    uuid "^14.0.3"
 
 "@schematichq/schematic-js@^1.4.0":
   version "1.4.0"
@@ -4561,6 +4577,11 @@ uuid@^13.0.0:
   version "13.0.0"
   resolved "https://registry.yarnpkg.com/uuid/-/uuid-13.0.0.tgz#263dc341b19b4d755eb8fe36b78d95a6b65707e8"
   integrity sha512-XQegIaBTVUjSHliKqcnFqYypAd4S+WCYt5NIeRs6w/UAry7z8Y9j5ZwRRL4kzq9U3sD6v+85er9FvkEaBpji2w==
+
+uuid@^14.0.3:
+  version "14.0.3"
+  resolved "https://registry.yarnpkg.com/uuid/-/uuid-14.0.3.tgz#48c9b0dcf5a42d983c23162399eeb9af8b2cc617"
+  integrity sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==
 
 validate-npm-package-name@^7.0.0:
   version "7.0.2"
