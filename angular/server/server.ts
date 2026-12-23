@@ -11,6 +11,7 @@ app.use(express.json());
 
 const PORT = 3001;
 const COMPANY_ID = 'demo';
+const USER_ID = 'demo-user';
 const DATA_DIR = path.join(__dirname, '..', 'data');
 
 // Load secret key from environment
@@ -59,6 +60,44 @@ async function updateSchematicTrait(
     await client.close();
   } catch (error) {
     console.error('Error updating Schematic trait:', error);
+  }
+}
+
+/**
+ * Asks Schematic whether the company may use a feature right now. Call this
+ * before doing the work: the checks in the browser only hide UI, and anyone can
+ * call these routes directly.
+ *
+ * Fails closed. The SDK returns false when it can't reach Schematic, and a
+ * missing key throws.
+ *
+ * Uses a new client per check, because the SDK caches results for a few
+ * seconds, long enough for a second request to slip past a limit.
+ */
+async function isEntitled(flagKey: string): Promise<boolean> {
+  const client = getSchematicClient();
+  try {
+    return await client.checkFlag(
+      { company: { id: COMPANY_ID }, user: { id: USER_ID } },
+      flagKey
+    );
+  } finally {
+    await client.close();
+  }
+}
+
+async function trackUsage(event: string, quantity: number): Promise<void> {
+  const client = getSchematicClient();
+  try {
+    await client.track({
+      event,
+      company: { id: COMPANY_ID },
+      user: { id: USER_ID },
+      quantity,
+    });
+  } finally {
+    // Closing flushes the event buffer
+    await client.close();
   }
 }
 
@@ -113,6 +152,14 @@ app.post('/api/users', async (req, res) => {
       res
         .status(409)
         .json({ message: 'User with this email already exists' });
+      return;
+    }
+
+    if (!(await isEntitled('user-seat'))) {
+      res.status(403).json({
+        message:
+          "Your plan doesn't allow another team member. Upgrade to add more.",
+      });
       return;
     }
 
@@ -208,6 +255,14 @@ app.post('/api/data-sources', async (req, res) => {
       return;
     }
 
+    if (!(await isEntitled('data-sources'))) {
+      res.status(403).json({
+        message:
+          "Your plan doesn't allow another data source. Upgrade to connect more.",
+      });
+      return;
+    }
+
     const newId = String(
       Math.max(...sources.map((s) => parseInt(s.id) || 0), 0) + 1
     );
@@ -250,6 +305,32 @@ app.delete('/api/data-sources', async (req, res) => {
   } catch (error) {
     console.error('Error deleting data source:', error);
     res.status(500).json({ message: 'Failed to delete data source' });
+  }
+});
+
+// Generates a dashboard. DashAI fakes the generation, but checks and reports
+// usage here, where the browser can't skip either one.
+app.post('/api/generate', async (req, res) => {
+  try {
+    const { prompt } = req.body;
+    if (typeof prompt !== 'string' || !prompt.trim()) {
+      res.status(400).json({ message: 'prompt is required' });
+      return;
+    }
+
+    if (!(await isEntitled('dashboard-prompt'))) {
+      res.status(403).json({
+        message:
+          "You don't have the credits to generate a dashboard.",
+      });
+      return;
+    }
+
+    await trackUsage('dashboard-prompt', Math.floor(Math.random() * 101) + 50);
+    res.json({ message: 'Dashboard generated' });
+  } catch (error) {
+    console.error('Error generating dashboard:', error);
+    res.status(500).json({ message: 'Failed to generate dashboard' });
   }
 });
 

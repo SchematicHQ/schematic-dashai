@@ -42,6 +42,10 @@ export class SchematicApiService {
     return this.http.delete<{ message: string }>(`/api/users?id=${id}`);
   }
 
+  generateDashboard(prompt: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>('/api/generate', { prompt });
+  }
+
   getDataSources(): Observable<DataSource[]> {
     return this.http.get<DataSource[]>('/api/data-sources');
   }

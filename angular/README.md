@@ -16,14 +16,14 @@ An Angular implementation of the Schematic DashAI reference app. Demonstrates ho
 Frontend uses `@schematichq/schematic-angular`, which provides an injectable service:
 
 - `provideSchematic({ publishableKey })` registered in `app.config.ts`
-- `SchematicService.identify()` / `.track()` for events
+- `SchematicService.identify()` for identity (it also has `.track()`, but this app tracks from the server)
 - `SchematicService.entitlement$(key)` returns an observable of `{ value, featureAllocation, featureUsage, ... }`
 - `SchematicService.isPending$()` observable for SDK loading state
 - `SchematicService.plan$()` for current plan info
 
 The pricing and plan pages intentionally demonstrate *both* patterns side by side: observable with `async` pipe and `toSignal()` converted signal. Use whichever fits your codebase.
 
-Backend (`server/server.ts`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens and update traits when team members or data sources change.
+Backend (`server/server.ts`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens, update traits when team members or data sources change, and track dashboard prompts. It also checks the feature's flag before adding a team member, connecting a data source, or generating a dashboard, and returns a 403 when the check fails. The frontend checks are only for UX, since anyone can call the API directly. Server checks fail closed: if Schematic can't be reached, the request is denied.
 
 The `/plan` and `/pricing` pages render `@schematichq/schematic-components` (a React library) inside an Angular component. `src/app/components/schematic-embed/` is a small bridge that mounts the React embed via `createRoot()` and tears it down on destroy.
 
@@ -92,7 +92,7 @@ angular/
     components/
       header/                  # Top nav, plan display, isPending loading
       credits-badge/           # Remaining credits display
-      prompt-input/            # Prompt UI with track() call
+      prompt-input/            # Prompt UI, calls /api/generate
       generated-dashboard/     # 4 Chart.js charts
       schematic-embed/         # React-in-Angular bridge for embed components
     pages/

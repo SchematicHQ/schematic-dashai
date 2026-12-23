@@ -1,8 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SchematicService } from '@schematichq/schematic-angular';
+import { forkJoin, timer } from 'rxjs';
+import { SchematicApiService } from '../../services/schematic-api.service';
+
+// How long the "Generating..." state shows before we open the dashboard.
+const GENERATING_MS = 2000;
 
 /**
  * SIGNAL PATTERN: Uses toSignal() to convert the entitlement$ observable
@@ -10,7 +15,7 @@ import { SchematicService } from '@schematichq/schematic-angular';
  */
 @Component({
   selector: 'app-prompt-input',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <div class="w-full max-w-3xl mx-auto">
       <div class="rounded-xl border border-border bg-card p-4">
@@ -110,10 +115,10 @@ import { SchematicService } from '@schematichq/schematic-angular';
           </div>
           <button
             (click)="handleSubmit()"
-            [disabled]="!prompt.trim() || isGenerating"
+            [disabled]="!prompt.trim() || isGenerating() || outOfCredits()"
             class="inline-flex items-center justify-center gap-2 rounded-md bg-primary text-primary-foreground text-sm font-medium h-10 px-4 hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            @if (isGenerating) {
+            @if (isGenerating()) {
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-4 w-4 animate-pulse"
@@ -146,6 +151,24 @@ import { SchematicService } from '@schematichq/schematic-angular';
           </button>
         </div>
       </div>
+      @if (outOfCredits()) {
+        <div
+          class="mt-4 rounded-lg border border-violet-800/80 bg-violet-950/40 p-4 flex items-center justify-between"
+        >
+          <div>
+            <p class="text-sm font-medium text-violet-100">Out of credits</p>
+            <p class="text-xs text-violet-300">
+              Upgrade or buy more credits to keep generating.
+            </p>
+          </div>
+          <a
+            routerLink="/plan"
+            class="px-3 py-1.5 text-sm font-medium rounded-md bg-violet-600 hover:bg-violet-700 text-white shrink-0 transition-colors"
+          >
+            Buy more credits
+          </a>
+        </div>
+      }
       <div class="flex items-center justify-center gap-2 mt-4">
         <span class="text-xs text-muted-foreground">Try:</span>
         <button
@@ -175,30 +198,39 @@ import { SchematicService } from '@schematichq/schematic-angular';
 export class PromptInputComponent {
   private router = inject(Router);
   private schematic = inject(SchematicService);
+  private api = inject(SchematicApiService);
 
   // Signal pattern: entitlement as a signal
   entitlement = toSignal(this.schematic.entitlement$('dashboard-prompt'));
+  isPending = toSignal(this.schematic.isPending$(), { initialValue: true });
+  outOfCredits = computed(
+    () => !this.isPending() && this.entitlement()?.value === false
+  );
 
   prompt = '';
   selectedModel = 'gpt-4';
   predictiveAnalytics = false;
   anomalyDetection = false;
   autoInsights = true;
-  isGenerating = false;
+  isGenerating = signal(false);
 
   handleSubmit(): void {
-    if (!this.prompt.trim()) return;
+    if (!this.prompt.trim() || this.outOfCredits() || this.isGenerating()) return;
 
-    this.isGenerating = true;
+    this.isGenerating.set(true);
 
-    this.schematic.track({
-      event: 'dashboard-prompt',
-      quantity: Math.floor(Math.random() * 101) + 50,
+    // The server checks the entitlement again and reports the usage
+    forkJoin([
+      this.api.generateDashboard(this.prompt),
+      timer(GENERATING_MS),
+    ]).subscribe({
+      next: () => this.router.navigate(['/dashboard']),
+      error: (err) => {
+        console.error('Error generating dashboard:', err);
+        alert(err.error?.message || 'Failed to generate dashboard');
+        this.isGenerating.set(false);
+      },
     });
-
-    setTimeout(() => {
-      this.router.navigate(['/dashboard']);
-    }, 2000);
   }
 
   onEnter(event: Event): void {
