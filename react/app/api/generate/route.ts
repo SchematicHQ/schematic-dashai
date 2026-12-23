@@ -1,8 +1,9 @@
 import { after, NextRequest, NextResponse } from "next/server"
 import { auth } from "@clerk/nextjs/server"
 import { fakeDashboardPromptCalls, type DashboardOptions } from "@/lib/fake-inference"
+import { isEntitled } from "@/lib/entitlements"
 import { sendInferenceEvents } from "@/lib/inference-events"
-import { INFERENCE_EVENTS, isModelId } from "@/lib/models"
+import { FLAG_KEYS, INFERENCE_EVENTS, isModelId } from "@/lib/models"
 
 // Generates a dashboard. DashAI fakes the model calls, but bills them the way a
 // real app would: one inference event per call, priced per token by the
@@ -23,6 +24,11 @@ export async function POST(request: NextRequest) {
   }
   if (!isModelId(model)) {
     return NextResponse.json({ message: "unknown model" }, { status: 400 })
+  }
+
+  // Check before making any model calls, since those are what cost money.
+  if (!(await isEntitled(FLAG_KEYS.dashboardPrompt, { clerkid: userId }))) {
+    return NextResponse.json({ message: "You don't have the credits to generate a dashboard." }, { status: 403 })
   }
 
   const calls = fakeDashboardPromptCalls(model, prompt.trim(), {

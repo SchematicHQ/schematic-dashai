@@ -23,7 +23,7 @@ Frontend uses `@schematichq/schematic-react`, which provides a provider and hook
 - `useSchematicFlag(key)` for boolean feature flags
 - `useSchematicCreditSpendPolicies()` for credit spend limits: a hover card on the credits badge, and a spend-limit banner instead of "Buy more credits" when a limit, not the balance, blocks the next prompt
 
-Backend (Next.js API routes in `app/api/`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens, update traits, and run the daily usage cron, and sends inference events for the AI features.
+Backend (Next.js API routes in `app/api/`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens, update traits, and run the daily usage cron, and sends inference events for the AI features. Every route that adds a team member, connects a data source, or runs an AI feature first calls `isEntitled()` ([lib/entitlements.ts](lib/entitlements.ts)) and returns a 403 when the check fails. The frontend checks are only for UX, since anyone can call the API directly. Server checks fail closed: if Schematic can't be reached, the request is denied.
 
 ## Inference pricing
 
@@ -111,6 +111,7 @@ react/
     json-store.ts              # Vercel Blob / local JSON abstraction
     models.ts                  # Model picker list, inference event names, flag keys
     fake-inference.ts          # Fake model usage for the AI features
+    entitlements.ts            # Server-side entitlement check for the API routes
     inference-events.ts        # Sends inference events to Schematic
   middleware.ts                # Clerk auth protection
   scripts/                     # Seed scripts for demo data

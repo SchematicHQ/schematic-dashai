@@ -42,12 +42,23 @@ export function PromptInput() {
       }),
     })
       .then(async (res) => {
-        if (!res.ok) throw new Error(`Generate failed: ${res.status} ${await res.text()}`)
+        if (res.ok) return true
+        const err = await res.json()
+        alert(err.message || "Failed to generate dashboard")
+        return false
       })
-      .catch((err) => console.error(err))
+      .catch((err) => {
+        console.error("Error generating dashboard:", err)
+        alert("Failed to generate dashboard")
+        return false
+      })
 
-    await Promise.all([generate, new Promise((resolve) => setTimeout(resolve, GENERATING_MS))])
-    router.push("/dashboard")
+    const [generated] = await Promise.all([generate, new Promise((resolve) => setTimeout(resolve, GENERATING_MS))])
+    if (generated) {
+      router.push("/dashboard")
+    } else {
+      setIsGenerating(false)
+    }
   }
 
   return (
