@@ -1,4 +1,4 @@
-import { SchematicClient } from "@schematichq/schematic-typescript-node"
+import { createSchematicClient } from "../lib/schematic-client"
 import { promises as fs } from "fs"
 import path from "path"
 import { config } from "dotenv"
@@ -33,7 +33,7 @@ async function seedCompanies() {
   }
 
   const companies = await readCompanies()
-  const schematicClient = new SchematicClient({ apiKey })
+  const schematicClient = createSchematicClient(apiKey)
 
   console.log(`Starting to seed ${companies.length} companies...`)
 

@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Database, Plus, Check, Trash2, AlertCircle, ArrowUp, ShieldCheck } from "lucide-react"
 import { useSchematicEntitlement, useSchematicIsPending } from "@schematichq/schematic-react"
+import { useRefreshBillingSoon } from "@/hooks/use-refresh-billing"
 import { FLAG_KEYS } from "@/lib/models"
 
 interface DataSource {
@@ -93,6 +94,8 @@ export default function DataSourcesPage() {
     }
   }
 
+  const refreshBilling = useRefreshBillingSoon()
+
   const handleValidate = async (id: string) => {
     if (outOfValidateCredits) return
     setValidatingId(id)
@@ -105,6 +108,7 @@ export default function DataSourcesPage() {
       if (response.ok) {
         const { rowsChecked, issues } = await response.json()
         setValidations((prev) => ({ ...prev, [id]: { rowsChecked, issues } }))
+        refreshBilling()
       } else {
         console.error("Failed to validate data source:", await response.text())
       }

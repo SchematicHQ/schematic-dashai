@@ -1,4 +1,5 @@
-import type { FakeModelCall } from "@/lib/fake-inference"
+import type { FakeModelCall, FakeUsage } from "@/lib/fake-inference"
+import { schematicApiUrl } from "@/lib/schematic-client"
 
 // The identity the rest of the app uses: every user belongs to the "demo"
 // company (see components/client-wrapper.tsx).
@@ -60,7 +61,7 @@ export async function sendInferenceEvent(body: InferenceEventBody) {
     return
   }
 
-  const res = await fetch("https://api.schematichq.com/events", {
+  const res = await fetch(`${schematicApiUrl()}/events`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Schematic-Api-Key": apiKey },
     body: JSON.stringify({ event_type: "inference", body }),
@@ -70,12 +71,36 @@ export async function sendInferenceEvent(body: InferenceEventBody) {
   }
 }
 
-/** Sends one event per model call. Logs failures rather than throwing, since billing shouldn't break the feature. */
+/**
+ * Adds up one use's calls, giving one call per model. Schematic writes a ledger entry per event, so
+ * the app can read credits per prompt off the ledger only if a prompt is a single event.
+ */
+function combineByModel(calls: FakeModelCall[]) {
+  const byModel = new Map<string, FakeModelCall>()
+  for (const call of calls) {
+    const held = byModel.get(call.model)
+    byModel.set(call.model, held ? { ...held, usage: addUsage(held.usage, call.usage) } : call)
+  }
+  return [...byModel.values()]
+}
+
+function addUsage(a: FakeUsage, b: FakeUsage): FakeUsage {
+  return {
+    input_tokens: a.input_tokens + b.input_tokens,
+    output_tokens: a.output_tokens + b.output_tokens,
+    cache_read_input_tokens: a.cache_read_input_tokens + b.cache_read_input_tokens,
+    cache_creation_input_tokens: a.cache_creation_input_tokens + b.cache_creation_input_tokens,
+  }
+}
+
+/** Reports one use of a feature. Logs failures rather than throwing, since billing shouldn't break the feature. */
 export async function sendInferenceEvents(
   calls: FakeModelCall[],
   context: { event: string; user?: Record<string, string> },
 ) {
-  const results = await Promise.allSettled(calls.map((call) => sendInferenceEvent(toInferenceBody(call, context))))
+  const results = await Promise.allSettled(
+    combineByModel(calls).map((call) => sendInferenceEvent(toInferenceBody(call, context))),
+  )
   for (const result of results) {
     if (result.status === "rejected") {
       console.error("[schematic] inference event failed", result.reason)

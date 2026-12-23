@@ -1,4 +1,4 @@
-import { SchematicClient } from "@schematichq/schematic-typescript-node"
+import { createSchematicClient } from "../lib/schematic-client"
 import { promises as fs } from "fs"
 import path from "path"
 import { config } from "dotenv"
@@ -88,7 +88,7 @@ async function seedTraits() {
   }
 
   const companies = await readCompanies()
-  const schematicClient = new SchematicClient({ apiKey })
+  const schematicClient = createSchematicClient(apiKey)
 
   console.log(`Starting to seed trait data for ${companies.length} companies...`)
   console.log(`This operation is idempotent and can be run multiple times safely.`)

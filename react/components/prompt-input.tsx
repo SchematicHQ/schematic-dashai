@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Toggle } from "@/components/ui/toggle"
 import { SpendLimitBanner } from "@/components/spend-limits"
 import { usePromptCredits } from "@/hooks/use-prompt-credits"
+import { useRefreshBillingSoon } from "@/hooks/use-refresh-billing"
 import { DEFAULT_MODEL, MODELS, type ModelId } from "@/lib/models"
 
 // How long the "Generating..." state shows before we open the dashboard.
@@ -24,13 +25,14 @@ export function PromptInput() {
   const router = useRouter()
   const { isPending, value, creditRemaining, blockingPolicy } = usePromptCredits()
   const outOfCredits = !isPending && value === false
+  const refreshBilling = useRefreshBillingSoon()
 
   const handleSubmit = async () => {
     if (!prompt.trim() || outOfCredits || isGenerating) return
     setIsGenerating(true)
 
     // The server makes the (fake) model calls and sends one inference event per
-    // call, which burns credits per token. Inference events need the secret key,
+    // prompt, which burns credits per token. Inference events need the secret key,
     // so they can't be sent from the browser.
     const generate = fetch("/api/generate", {
       method: "POST",
@@ -43,6 +45,7 @@ export function PromptInput() {
     })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Generate failed: ${res.status} ${await res.text()}`)
+        refreshBilling()
       })
       .catch((err) => console.error(err))
 

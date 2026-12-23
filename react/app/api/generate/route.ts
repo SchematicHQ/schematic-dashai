@@ -5,7 +5,7 @@ import { sendInferenceEvents } from "@/lib/inference-events"
 import { INFERENCE_EVENTS, isModelId } from "@/lib/models"
 
 // Generates a dashboard. DashAI fakes the model calls, but bills them the way a
-// real app would: one inference event per call, priced per token by the
+// real app would: one inference event per prompt, priced per token by the
 // dashboard-prompt feature's rates on the company's plan.
 export async function POST(request: NextRequest) {
   const { userId } = await auth()
