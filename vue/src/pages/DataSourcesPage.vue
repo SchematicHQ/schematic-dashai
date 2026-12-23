@@ -13,12 +13,12 @@ const connectedSources = ref<DataSource[]>([])
 const isLoading = ref(true)
 const connectingName = ref<string | null>(null)
 
-const { featureAllocation: allocation } = useSchematicEntitlement('data-sources')
+const { value: canConnect, featureAllocation: allocation } =
+  useSchematicEntitlement('data-sources')
 const isPending = useSchematicIsPending()
 
-const atLimit = computed(
-  () => allocation.value != null && connectedSources.value.length >= allocation.value,
-)
+// Off when the plan doesn't include data sources or the limit is used up. The server checks the same flag.
+const atLimit = computed(() => !isPending.value && canConnect.value === false)
 const limitLabel = computed(() =>
   allocation.value != null ? String(allocation.value) : '\u2014',
 )
@@ -88,7 +88,7 @@ async function handleDisconnect(id: string) {
 
         <!-- Upgrade banner -->
         <div
-          v-if="!isPending && atLimit"
+          v-if="atLimit"
           class="rounded-lg border border-violet-800/80 bg-violet-950/40 p-4 flex items-center justify-between"
         >
           <div class="flex items-center gap-3">
