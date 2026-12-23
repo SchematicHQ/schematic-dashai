@@ -1,4 +1,5 @@
 import type { FakeModelCall } from "@/lib/fake-inference"
+import { schematicApiUrl } from "@/lib/schematic-client"
 
 // The identity the rest of the app uses: every user belongs to the "demo"
 // company (see components/client-wrapper.tsx).
@@ -60,7 +61,7 @@ export async function sendInferenceEvent(body: InferenceEventBody) {
     return
   }
 
-  const res = await fetch("https://api.schematichq.com/events", {
+  const res = await fetch(`${schematicApiUrl()}/events`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Schematic-Api-Key": apiKey },
     body: JSON.stringify({ event_type: "inference", body }),

@@ -55,6 +55,9 @@ const SchematicSession = ({ children }: { children: React.ReactNode }) => {
     <SchematicProvider
       publishableKey={process.env.NEXT_PUBLIC_SCHEMATIC_PUBLISHABLE_KEY || ''}
       session={session}
+      apiUrl={process.env.NEXT_PUBLIC_SCHEMATIC_API_URL || undefined}
+      eventUrl={process.env.NEXT_PUBLIC_SCHEMATIC_EVENT_URL || undefined}
+      webSocketUrl={process.env.NEXT_PUBLIC_SCHEMATIC_WEBSOCKET_URL || undefined}
     >
       <SchematicStyles />
       <CheckoutLauncherProvider defaults={{ steps: { hideSkipped: true } }}>

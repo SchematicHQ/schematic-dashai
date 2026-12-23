@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { SchematicClient } from "@schematichq/schematic-typescript-node"
+import { createSchematicClient } from "@/lib/schematic-client"
 import { readJsonStore, writeJsonStore } from "@/lib/json-store"
 
 export const dynamic = "force-dynamic"
@@ -26,7 +26,7 @@ async function updateSchematicTrait(dataSourceCount: number) {
   }
 
   try {
-    const schematicClient = new SchematicClient({ apiKey })
+    const schematicClient = createSchematicClient(apiKey)
 
     await schematicClient.companies.upsertCompany({
       keys: {

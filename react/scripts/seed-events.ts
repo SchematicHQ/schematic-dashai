@@ -3,7 +3,7 @@
  * For ongoing daily usage (spread over 30 days), use the Vercel cron instead:
  *   GET /api/cron/seed-usage (runs daily via vercel.json; set CRON_SECRET).
  */
-import { SchematicClient } from "@schematichq/schematic-typescript-node"
+import { createSchematicClient } from "../lib/schematic-client"
 import { promises as fs } from "fs"
 import path from "path"
 import { config } from "dotenv"
@@ -88,7 +88,7 @@ async function seedEvents() {
   }
 
   const companies = await readCompanies()
-  const schematicClient = new SchematicClient({ apiKey })
+  const schematicClient = createSchematicClient(apiKey)
 
   console.log(`Starting to seed event data for ${companies.length} companies...`)
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { SchematicClient } from "@schematichq/schematic-typescript-node"
+import { createSchematicClient } from "@/lib/schematic-client"
 import { promises as fs } from "fs"
 import path from "path"
 
@@ -123,7 +123,7 @@ export async function GET(request: NextRequest) {
     )
   }
 
-  const schematicClient = new SchematicClient({ apiKey })
+  const schematicClient = createSchematicClient(apiKey)
 
   const events = companies
     .map((company) => ({

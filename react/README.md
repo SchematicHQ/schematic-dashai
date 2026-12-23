@@ -65,6 +65,14 @@ BLOB_READ_WRITE_TOKEN=                             # Optional, Vercel Blob
 CRON_SECRET=                                        # Required for /api/cron routes
 ```
 
+To run against a local Schematic API instead of the hosted one, use keys from an environment in that local stack and set all three URLs:
+
+```
+NEXT_PUBLIC_SCHEMATIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_SCHEMATIC_EVENT_URL=http://localhost:8081
+NEXT_PUBLIC_SCHEMATIC_WEBSOCKET_URL=ws://localhost:8080
+```
+
 ## Running
 
 ```bash
