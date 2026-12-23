@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { SchematicClient } from "@schematichq/schematic-typescript-node"
+import { isEntitled } from "@/lib/entitlements"
+import { FLAG_KEYS } from "@/lib/models"
 import { readJsonStore, writeJsonStore } from "@/lib/json-store"
 
 export const dynamic = "force-dynamic"
@@ -82,6 +84,10 @@ export async function POST(request: NextRequest) {
         { message: "User with this email already exists" },
         { status: 409 }
       )
+    }
+
+    if (!(await isEntitled(FLAG_KEYS.userSeat))) {
+      return NextResponse.json({ message: "Your plan doesn't allow another team member. Upgrade to add more." }, { status: 403 })
     }
 
     // Generate initials if not provided

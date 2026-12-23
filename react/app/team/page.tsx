@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Plus, Trash2, X, AlertCircle, ArrowUp } from "lucide-react"
 import { useSchematicEntitlement, useSchematicIsPending } from "@schematichq/schematic-react"
+import { FLAG_KEYS } from "@/lib/models"
 
 interface TeamMember {
   id: string
@@ -25,7 +26,7 @@ export default function TeamPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   
   // Get seat count entitlement from Schematic
-  const { value, featureAllocation: allocation, featureUsage: usage } = useSchematicEntitlement("user-seat")
+  const { value, featureAllocation: allocation, featureUsage: usage } = useSchematicEntitlement(FLAG_KEYS.userSeat)
   const isPending = useSchematicIsPending()
 
   const fetchUsers = async () => {

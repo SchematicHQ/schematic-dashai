@@ -38,10 +38,10 @@ export default function DataSourcesPage() {
   const [validatingId, setValidatingId] = useState<string | null>(null)
   const [validations, setValidations] = useState<Record<string, Validation>>({})
 
-  const { featureAllocation: allocation } = useSchematicEntitlement("data-sources")
+  const { value: canConnect, featureAllocation: allocation } = useSchematicEntitlement(FLAG_KEYS.dataSources)
   const isPending = useSchematicIsPending()
-  // Only block when we have a numeric limit and we're at or over it (don't block if entitlement not configured)
-  const atLimit = allocation != null && connectedSources.length >= allocation
+  // Off when the plan doesn't include data sources or the limit is used up. The API route checks the same flag.
+  const atLimit = !isPending && canConnect === false
 
   // Validation burns a flat number of credits per run, so it turns off when they run out.
   const { value: canValidate } = useSchematicEntitlement(FLAG_KEYS.validateDataSource)
@@ -106,7 +106,8 @@ export default function DataSourcesPage() {
         const { rowsChecked, issues } = await response.json()
         setValidations((prev) => ({ ...prev, [id]: { rowsChecked, issues } }))
       } else {
-        console.error("Failed to validate data source:", await response.text())
+        const err = await response.json()
+        alert(err.message || "Failed to validate data source")
       }
     } catch (error) {
       console.error("Error validating data source:", error)
@@ -145,7 +146,7 @@ export default function DataSourcesPage() {
             <p className="text-muted-foreground">Connect and manage your data sources</p>
           </div>
 
-          {!isPending && atLimit && (
+          {atLimit && (
             <div className="rounded-lg border border-violet-200 dark:border-violet-800/80 bg-violet-50/80 dark:bg-violet-950/40 p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <AlertCircle className="h-5 w-5 text-violet-600 dark:text-violet-400 shrink-0" />

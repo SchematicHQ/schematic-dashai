@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { SchematicClient } from "@schematichq/schematic-typescript-node"
+import { isEntitled } from "@/lib/entitlements"
+import { FLAG_KEYS } from "@/lib/models"
 import { readJsonStore, writeJsonStore } from "@/lib/json-store"
 
 export const dynamic = "force-dynamic"
@@ -81,6 +83,10 @@ export async function POST(request: NextRequest) {
         { message: "A data source with this name already exists" },
         { status: 409 }
       )
+    }
+
+    if (!(await isEntitled(FLAG_KEYS.dataSources))) {
+      return NextResponse.json({ message: "Your plan doesn't allow another data source. Upgrade to connect more." }, { status: 403 })
     }
 
     const newId = String(

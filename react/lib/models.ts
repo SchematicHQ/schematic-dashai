@@ -23,11 +23,13 @@ export const INFERENCE_EVENTS = {
   validateDataSource: "validate-data-source",
 } as const
 
-// Flag keys of those features, for credit checks in the browser. Dashboard
+// Flag keys to check, in the browser and in the API routes. Dashboard
 // Prompt (AI) gets its own key because the older track-based Dashboard Prompt
 // feature, still used by the Vue and Angular apps, already has
 // "dashboard-prompt".
 export const FLAG_KEYS = {
   dashboardPrompt: "dashboard-prompt-ai",
+  dataSources: "data-sources",
+  userSeat: "user-seat",
   validateDataSource: "validate-data-source",
 } as const
