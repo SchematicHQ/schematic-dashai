@@ -17,11 +17,11 @@ A Vue 3 implementation of the Schematic DashAI reference app. Demonstrates how t
 Frontend uses `@schematichq/schematic-vue`, which provides a Vue plugin and composables:
 
 - `SchematicPlugin` (registered in `main.ts`)
-- `useSchematicEvents()` for `identify()` and `track()`
-- `useSchematicEntitlement(key)` for feature gating (seat limits, data source allocations)
+- `useSchematicEvents()` for `identify()` (it also has `track()`, but this app tracks from the server)
+- `useSchematicEntitlement(key)` for feature gating (seat limits, data source allocations, prompt credits)
 - `useSchematicIsPending()` for SDK loading state
 
-Backend (`server/server.ts`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens and update traits when team members or data sources change.
+Backend (`server/server.ts`) uses `@schematichq/schematic-typescript-node` to issue embed access tokens, update traits when team members or data sources change, and track dashboard prompts. It also checks the feature's flag before adding a team member, connecting a data source, or generating a dashboard, and returns a 403 when the check fails. The frontend checks are only for UX, since anyone can call the API directly. Server checks fail closed: if Schematic can't be reached, the request is denied.
 
 The `/plan` and `/pricing` pages render `@schematichq/schematic-components` (a React library) inside a Vue component. `src/components/SchematicEmbed.vue` is a small bridge that mounts the React embed via `createRoot()` and tears it down on unmount. This is the same pattern used in the Angular app.
 
@@ -88,7 +88,7 @@ vue/
     components/
       AppHeader.vue            # Top nav, credits badge, loading state
       CreditsBadge.vue         # Remaining credits display
-      PromptInput.vue          # Prompt UI with track() call
+      PromptInput.vue          # Prompt UI, calls /api/generate
       GeneratedDashboard.vue   # 4 Chart.js charts
       SchematicEmbed.vue       # React-in-Vue bridge for embed components
     pages/

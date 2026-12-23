@@ -81,3 +81,15 @@ export async function deleteDataSource(id: string): Promise<void> {
     throw new Error(err.message || 'Failed to remove data source')
   }
 }
+
+export async function generateDashboard(prompt: string): Promise<void> {
+  const res = await fetch('/api/generate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt }),
+  })
+  if (!res.ok) {
+    const err = await res.json()
+    throw new Error(err.message || 'Failed to generate dashboard')
+  }
+}
